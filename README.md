@@ -37,10 +37,19 @@ A workflow uses its own `GITHUB_ACTOR` and `GITHUB_TOKEN`, with `permissions: pa
 ```kotlin
 repositories {
     mavenCentral()
-    maven("https://maven.pkg.github.com/chain-of-trust-lab/acapy-client") {
-        credentials {
-            username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-            password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+    exclusiveContent {
+        forRepositories(
+            *listOf("acapy-client").map { name ->
+                maven("https://maven.pkg.github.com/chain-of-trust-lab/$name") {
+                    credentials {
+                        username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                        password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+                    }
+                }
+            }.toTypedArray()
+        )
+        filter {
+            includeGroup("com.github.chain-of-trust-lab")
         }
     }
 }
@@ -51,7 +60,8 @@ dependencies {
 }
 ```
 
-Pin an exact version and lock it with Gradle's dependency locking.
+Pin an exact version and lock it with Gradle's dependency locking. `exclusiveContent` keeps Gradle from asking Maven
+Central for the package, which can fail with a 429.
 
 ```java
 var agent = new AgentAdmin("organization", "agents.example.org", apiKey);   // http://organization.agents.example.org
