@@ -68,6 +68,44 @@ tasks.withType<Test> {
 }
 ```
 
+## Admin API
+
+`AgentAdmin` has one group per path prefix and one method per endpoint. A method is named after the rest of its path.
+When the path has no name of its own, the method is named after the HTTP method, or after the filter it applies. No
+other code writes a path.
+
+| Group | Method | Endpoint |
+|---|---|---|
+| `server()` | `status()` | `GET /status` |
+| | `statusConfig()` | `GET /status/config` |
+| `wallet()` | `didPublic()` | `GET /wallet/did/public` |
+| `ledger()` | `didVerkey(did)` | `GET /ledger/did-verkey` |
+| `schemas()` | `post(name, version, attributes)` | `POST /schemas` |
+| | `created(issuerDid, name, version)` | `GET /schemas/created` |
+| | `get(schemaId)` | `GET /schemas/{id}` |
+| `credentialDefinitions()` | `post(schemaId, tag, supportRevocation)` | `POST /credential-definitions` |
+| | `created(schemaId, issuerDid)` | `GET /credential-definitions/created` |
+| | `get(credDefId)` | `GET /credential-definitions/{id}` |
+| `connections()` | `get()`, `withTheirPublicDid(did)`, `withAlias(alias)` | `GET /connections` |
+| | `delete(connectionId)` | `DELETE /connections/{id}` |
+| `didExchange()` | `createRequest(theirPublicDid, alias)` | `POST /didexchange/create-request` |
+| `issueCredential()` | `sendOffer(offer)` | `POST /issue-credential-2.0/send-offer` |
+| | `records(connectionId, role, threadId)` | `GET /issue-credential-2.0/records` |
+| | `record(credExId)` | `GET /issue-credential-2.0/records/{id}` |
+| | `sendRequest(credExId)` | `POST /issue-credential-2.0/records/{id}/send-request` |
+| | `store(credExId)` | `POST /issue-credential-2.0/records/{id}/store` |
+| `presentProof()` | `sendRequest(request)` | `POST /present-proof-2.0/send-request` |
+| | `records(role, connectionId, state)` | `GET /present-proof-2.0/records` |
+| | `record(presExId)` | `GET /present-proof-2.0/records/{id}` |
+| | `sendPresentation(presExId, presentation)` | `POST /present-proof-2.0/records/{id}/send-presentation` |
+| | `verifyPresentation(presExId)` | `POST /present-proof-2.0/records/{id}/verify-presentation` |
+| | `delete(presExId)` | `DELETE /present-proof-2.0/records/{id}` |
+| `credentials()` | `get(wql)` | `GET /credentials` |
+| | `w3c(subjectIds)` | `POST /credentials/w3c` |
+
+The agents use the wallet type `askar`, so `schemas()` and `credentialDefinitions()` call the legacy endpoints, not
+`/anoncreds/*`. A null parameter of a query is left out of the query.
+
 ## Build and release
 
 ```shell
